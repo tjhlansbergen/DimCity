@@ -8,8 +8,8 @@ internal class Terraform : DimGrid
         {
             switch (type)
             {
-                case BuildingTypes.BuildingType.Water:
-                    AddItem(type.ToString(),  () => onSelectionChanged(BuildingTypes.BuildingType.Water), Icons.Water);
+                case BuildingTypes.BuildingType.Land:
+                    AddItem(type.ToString(),  () => onSelectionChanged(BuildingTypes.BuildingType.Land), Icons.Land);
                     break;
                 case BuildingTypes.BuildingType.Mountains:
                     AddItem(type.ToString(), () => onSelectionChanged(BuildingTypes.BuildingType.Mountains), Icons.Mountains);

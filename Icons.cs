@@ -28,10 +28,10 @@ internal static class Icons
     }
 
     // Terraform
-    internal static void Water(Rect bounds, bool selected)
+    internal static void Land(Rect bounds, bool selected)
     {
         DimLib.DrawRectWithOutline(bounds, Colors.Background, selected ? Colors.PinStripe : Colors.PinStripeModerate, 1);
-        _terraform(bounds, Colors.Water);
+        _terraform(bounds, Colors.Land);
     }
 
     internal static void Mountains(Rect bounds, bool selected)

@@ -18,7 +18,7 @@ public static class BuildingTypes
         Bulldoze,
 
         // terraform
-        Water,
+        Land,
         Mountains,
         Forest,
 
@@ -49,7 +49,7 @@ public static class BuildingTypes
     {
         return category switch
         {
-            BuildingCategory.Terraform => [BuildingType.Water, BuildingType.Mountains, BuildingType.Forest],
+            BuildingCategory.Terraform => [BuildingType.Land, BuildingType.Mountains, BuildingType.Forest],
             BuildingCategory.Transportation => [BuildingType.Road, BuildingType.Rail],
             BuildingCategory.Utilities => [BuildingType.Power],
             BuildingCategory.Zoning => [BuildingType.Residential, BuildingType.Commercial, BuildingType.Industrial],
@@ -67,7 +67,7 @@ public static class BuildingTypes
     {
         return buildingType switch
         {
-            BuildingType.Water => Colors.Water,
+            BuildingType.Land => Colors.Land,
             BuildingType.Mountains => Colors.Mountains,
             BuildingType.Forest => Colors.Forest,
             BuildingType.Road => Colors.Road,

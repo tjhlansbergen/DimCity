@@ -22,7 +22,7 @@ internal class DimSelection : DimView
     {
         return buildingType switch
         {
-            BuildingTypes.BuildingType.Water => Icons.Water,
+            BuildingTypes.BuildingType.Land => Icons.Land,
             BuildingTypes.BuildingType.Mountains => Icons.Mountains,
             BuildingTypes.BuildingType.Forest => Icons.Forest,
             BuildingTypes.BuildingType.Road => Icons.Road,

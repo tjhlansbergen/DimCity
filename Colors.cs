@@ -3,7 +3,7 @@ using Raylib_cs;
 internal static class Colors
 {
     // shapes
-    internal static readonly Color Background = Color.FromHSV(0, 0, 0.25f);
+    internal static readonly Color Background = Color.Black;
     internal static readonly Color Panel = Color.FromHSV(0, 0, 0.15f);
     internal static readonly Color PinStripe = Color.FromHSV(0, 0, 0.65f);
     internal static readonly Color PinStripeModerate = Color.FromHSV(0, 0, 0.55f);
@@ -28,7 +28,7 @@ internal static class Colors
 
 
     // Terraform
-    internal static readonly Color Water = Color.Black;
+    internal static readonly Color Land =  Color.FromHSV(0, 0, 0.25f);
     internal static readonly Color Mountains = Color.FromHSV(30, 0.75f, 0.18f);
     internal static readonly Color Forest = Color.FromHSV(120, 0.80f, 0.25f);
 
