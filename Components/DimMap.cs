@@ -143,7 +143,7 @@ internal class DimMap : DimView
         {
             foreach (var position in overlay.Keys)
             {
-                // zoning can only build on empty tiles.
+                // zoning can only build on land.
                 if (CategoryForBuildingType(activeBuildType.Value) != BuildingCategory.Zoning 
                 || PositionFree(position))
                 {
@@ -241,6 +241,6 @@ internal class DimMap : DimView
 
     private bool PositionFree(Vector2 position)
     {
-        return !tiles.ContainsKey(position);
+        return tiles.TryGetValue(position, out var tile) && tile.BuildingType == BuildingType.Land;
     }
 }

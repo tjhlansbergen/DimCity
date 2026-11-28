@@ -12,6 +12,7 @@ public class Tile
     {
         if (CategoryForBuildingType(BuildingType) == BuildingCategory.Zoning)
         {
+            DimLib.DrawRect(bounds, ColorForBuildingType(BuildingType.Land));
             Raylib.DrawPixelV(bounds.Center(), ColorForBuildingType(BuildingType));
             return;
         }
