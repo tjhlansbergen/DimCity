@@ -101,7 +101,7 @@ internal class DimMap : DimView
         if (category == BuildingTypes.BuildingCategory.Terraform)
         {
             var position = MouseToTile(mousePosition);
-            SetTile(position, new Tile { BuildingType = selectedBuildingType });
+            SetTerraType(position, selectedBuildingType);
 
             return;
         }
@@ -111,8 +111,8 @@ internal class DimMap : DimView
         var end = MouseToTile(mousePosition);
         overlay.Clear();
 
-        IEnumerable<Vector2> shape = BuildingTypes.LinearBuildingCategories().Contains(category) 
-            ? DimLib.LineTiles(buildStart, end) 
+        IEnumerable<Vector2> shape = BuildingTypes.LinearBuildingCategories().Contains(category)
+            ? DimLib.LineTiles(buildStart, end)
             : DimLib.RectangleTiles(buildStart, end);
 
         var color = BuildingTypes.ColorForBuildingType(selectedBuildingType);
@@ -144,24 +144,26 @@ internal class DimMap : DimView
             foreach (var position in overlay.Keys)
             {
                 // zoning can only build on land.
-                if (CategoryForBuildingType(activeBuildType.Value) != BuildingCategory.Zoning 
-                || PositionFree(position))
+                if (CategoryForBuildingType(activeBuildType.Value) != BuildingCategory.Zoning
+                || tiles.TryGetValue(position, out var tile) && tile.TerraType == BuildingType.Land)
                 {
-                    SetTile(position, new Tile { BuildingType = activeBuildType.Value });
+                    SetBuildingType(position, activeBuildType.Value);
                 }
 
-                // apply power to adjacent tiles if the building is a power plant
-                if (activeBuildType.Value == BuildingTypes.BuildingType.Power)
+                // apply power to adjacent tiles if building power
+                if (activeBuildType.Value == BuildingType.Power)
                 {
                     foreach (var adjacent in DimLib.ManhattenTiles(position, Constants.powerRadius))
                     {
                         if (tiles.TryGetValue(adjacent, out var adjacentTile))
                         {
-                            adjacentTile.HasPower = true;       
+                            RecordTileBeforeChange(adjacent);
+                            adjacentTile.HasPower = true;
                         }
                         else
                         {
-                            tiles.Add(adjacent, new Tile { BuildingType = BuildingTypes.BuildingType.Select, HasPower = true });
+                            RecordTileBeforeChange(adjacent);
+                            tiles.Add(adjacent, new Tile { HasPower = true });
                         }
                     }
                 }
@@ -175,21 +177,21 @@ internal class DimMap : DimView
     internal void Bulldoze(Vector2 mousePosition)
     {
         var position = MouseToTile(mousePosition);
-        if (!PositionFree(position))
+        if (tiles.TryGetValue(position, out var tile))
         {
-            if (tiles[position].BuildingType == BuildingTypes.BuildingType.Power)
+            if (tile.BuildingType == BuildingType.Power)
             {
                 // remove power from adjacent tiles if the building is a power plant
                 foreach (var adjacent in DimLib.ManhattenTiles(position, Constants.powerRadius))
                 {
                     if (tiles.TryGetValue(adjacent, out var adjacentTile))
                     {
-                        adjacentTile.HasPower = false;       
+                        adjacentTile.HasPower = false;
                     }
                 }
             }
 
-            tiles[position].BuildingType = BuildingTypes.BuildingType.Select;
+            tiles.Remove(position);
         }
     }
 
@@ -218,10 +220,27 @@ internal class DimMap : DimView
         return true;
     }
 
-    private void SetTile(Vector2 position, Tile tile)
+    private void SetTerraType(Vector2 position, BuildingType terraType)
     {
         RecordTileBeforeChange(position);
-        tiles[position] = tile;
+        if (!tiles.TryGetValue(position, out var tile))
+        {
+            tile = new Tile();
+            tiles[position] = tile;
+        }
+
+        tile.TerraType = terraType;
+    }
+
+    private void SetBuildingType(Vector2 position, BuildingType buildingType)
+    {
+        RecordTileBeforeChange(position);
+        if (!tiles.TryGetValue(position, out var tile))
+        {
+            tile = new Tile();
+            tiles[position] = tile;
+        }
+        tile.BuildingType = buildingType;
     }
 
     private void RecordTileBeforeChange(Vector2 position)
@@ -229,7 +248,14 @@ internal class DimMap : DimView
         if (lastChangedTiles.ContainsKey(position)) return;
 
         var existed = tiles.TryGetValue(position, out var tile);
-        lastChangedTiles[position] = (existed, existed ? new Tile { BuildingType = tile!.BuildingType } : null);
+        lastChangedTiles[position] = (existed, existed
+            ? new Tile
+            {
+                BuildingType = tile!.BuildingType,
+                TerraType = tile.TerraType,
+                HasPower = tile.HasPower
+            }
+            : null);
     }
 
     private Vector2 MouseToTile(Vector2 mousePosition)
@@ -237,10 +263,5 @@ internal class DimMap : DimView
         var tileX = (int)((mousePosition.X - Offset.X) / Zoom);
         var tileY = (int)((mousePosition.Y - Offset.Y) / Zoom);
         return new Vector2(tileX, tileY);
-    }
-
-    private bool PositionFree(Vector2 position)
-    {
-        return tiles.TryGetValue(position, out var tile) && tile.BuildingType == BuildingType.Land;
     }
 }
