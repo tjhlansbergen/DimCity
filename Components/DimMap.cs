@@ -118,6 +118,7 @@ internal class DimMap : DimView
         var color = BuildingTypes.ColorForBuildingType(selectedBuildingType);
         foreach (var position in shape)
         {
+            if (!CanBuildAt(selectedBuildingType, position)) continue;
             overlay[position] = color;
         }
     }
@@ -143,12 +144,7 @@ internal class DimMap : DimView
         {
             foreach (var position in overlay.Keys)
             {
-                // zoning can only build on land.
-                if (CategoryForBuildingType(activeBuildType.Value) != BuildingCategory.Zoning
-                || tiles.TryGetValue(position, out var tile) && tile.TerraType == BuildingType.Land)
-                {
-                    SetBuildingType(position, activeBuildType.Value);
-                }
+                SetBuildingType(position, activeBuildType.Value);
 
                 // apply power to adjacent tiles if building power
                 if (activeBuildType.Value == BuildingType.Power)
@@ -241,6 +237,25 @@ internal class DimMap : DimView
             tiles[position] = tile;
         }
         tile.BuildingType = buildingType;
+    }
+
+    private bool CanBuildAt(BuildingType buildingType, Vector2 position)
+    {
+        var hasTile = tiles.TryGetValue(position, out var tile);
+        var terraType = hasTile ? tile!.TerraType : BuildingType.Select;
+
+        return buildingType switch
+        {
+            BuildingType.Power or BuildingType.Rail =>
+                terraType is BuildingType.Land or BuildingType.Forest or BuildingType.Mountains,
+            BuildingType.Road =>
+                terraType is BuildingType.Land or BuildingType.Forest,
+            BuildingType.Residential or BuildingType.Commercial or BuildingType.Industrial =>
+                terraType == BuildingType.Land
+                && hasTile
+                && CategoryForBuildingType(tile!.BuildingType) is not (BuildingCategory.Transportation or BuildingCategory.Utilities),
+            _ => true
+        };
     }
 
     private void RecordTileBeforeChange(Vector2 position)
