@@ -68,12 +68,31 @@ internal class DimMap : DimView
 
     public void ZoomIn()
     {
-        if (Zoom < Constants.maxZoom) Zoom++;
+        ZoomIn(Bounds.Center());
+    }
+
+    public void ZoomIn(Vector2 anchor)
+    {
+        SetZoom(Zoom + 1, anchor);
     }
 
     public void ZoomOut()
     {
-        if (Zoom > Constants.minZoom) Zoom--;
+        ZoomOut(Bounds.Center());
+    }
+
+    public void ZoomOut(Vector2 anchor)
+    {
+        SetZoom(Zoom - 1, anchor);
+    }
+
+    private void SetZoom(int newZoom, Vector2 anchor)
+    {
+        if (newZoom < Constants.minZoom || newZoom > Constants.maxZoom) return;
+
+        var tileAtAnchor = (anchor - Offset) / Zoom;
+        Zoom = newZoom;
+        Offset = anchor - tileAtAnchor * Zoom;
     }
 
     internal void Build(BuildingTypes.BuildingType selectedBuildingType, Vector2 mousePosition)

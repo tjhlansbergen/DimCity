@@ -157,8 +157,12 @@ internal class DimWindow
 
         // zooming
         var scrollDelta = Raylib.GetMouseWheelMove();
-        if (scrollDelta > 0) map?.ZoomIn();
-        if (scrollDelta < 0) map?.ZoomOut();
+        var mousePosition = Raylib.GetMousePosition();
+        if (map != null && map.Bounds.Contains(mousePosition))
+        {
+            if (scrollDelta > 0) map.ZoomIn(mousePosition);
+            if (scrollDelta < 0) map.ZoomOut(mousePosition);
+        }
 
         // single click
         if (Raylib.IsMouseButtonReleased(MouseButton.Left))
