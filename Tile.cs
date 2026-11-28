@@ -12,47 +12,41 @@ public class Tile
 
     internal void Draw(Rect bounds, BuildingType? activeBuildType)
     {
-        var terraType = TerraType;
-        var buildingType = BuildingType;
 
-        if (CategoryForBuildingType(buildingType) == BuildingCategory.Zoning)
+        if (CategoryForBuildingType(TerraType) != BuildingCategory.None)
         {
-            var background = terraType == BuildingType.Select
-                ? ColorForBuildingType(BuildingType.Land)
-                : ColorForBuildingType(terraType);
-            DimLib.DrawRect(bounds, background);
-            Raylib.DrawPixelV(bounds.Center(), ColorForBuildingType(buildingType));
+            DimLib.DrawRect(bounds, ColorForBuildingType(TerraType));
+        }
+
+        if (CategoryForBuildingType(BuildingType) == BuildingCategory.Zoning)
+        {
+            Raylib.DrawPixelV(bounds.Center(), ColorForBuildingType(BuildingType));
             return;
         }
 
-        if (terraType != BuildingType.Select)
-        {
-            DimLib.DrawRect(bounds, ColorForBuildingType(terraType));
-        }
-
-        if (buildingType == BuildingType.Power)
+        if (BuildingType == BuildingType.Power)
         {
             if (bounds.size.X > 5) bounds = bounds.Shrink(1);
-            DimLib.DrawCircle(bounds, ColorForBuildingType(buildingType));
+            DimLib.DrawCircle(bounds, ColorForBuildingType(BuildingType));
 
             // 'preview' 
             if (activeBuildType == BuildingType.Power)
             {
-                DimLib.DrawCircleWithOutline(bounds.Grow((int)(bounds.size.X * Constants.powerRadius)), Colors.Background, ColorForBuildingType(buildingType));
+                DimLib.DrawCircleWithOutline(bounds.Grow((int)(bounds.size.X * Constants.powerRadius)), Colors.Background, ColorForBuildingType(BuildingType));
             }
             return;
         }
 
-        if (CategoryForBuildingType(buildingType) == BuildingCategory.Transportation)
+        if (CategoryForBuildingType(BuildingType) == BuildingCategory.Transportation)
         {
-            DimLib.DrawRect(bounds.Shrink(1), ColorForBuildingType(buildingType));
+            DimLib.DrawRect(bounds.Shrink(1), ColorForBuildingType(BuildingType));
             return;
         }
 
-        if (CategoryForBuildingType(buildingType) != BuildingCategory.None)
-        {
-            DimLib.DrawRect(bounds, ColorForBuildingType(buildingType));
-        }
-        
+        // if (CategoryForBuildingType(buildingType) != BuildingCategory.None)
+        // {
+        //     DimLib.DrawRect(bounds, ColorForBuildingType(buildingType));
+        // }
+
     }
 }
